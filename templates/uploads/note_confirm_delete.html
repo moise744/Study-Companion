@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Note - AI Study Companion{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center mb-4">
+            <div class="flex-shrink-0">
+                <svg class="h-12 w-12 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>
+            </div>
+            <div class="ml-4">
+                <h1 class="text-xl font-bold text-gray-900">Delete Note</h1>
+                <p class="text-sm text-gray-600">This action cannot be undone.</p>
+            </div>
+        </div>
+        
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
+            <h3 class="text-lg font-medium text-red-900 mb-2">
+                Are you sure you want to delete "{{ note.title }}"?
+            </h3>
+            <div class="text-sm text-red-700">
+                <p class="mb-2">This will permanently delete:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>Note content ({{ note.word_count }} words)</li>
+                    {% if note.file %}
+                        <li>Attached file: {{ note.file.name }}</li>
+                    {% endif %}
+                    {% if note.category %}
+                        <li>Category: {{ note.category }}</li>
+                    {% endif %}
+                    <li>Creation date: {{ note.created_at|date:"M d, Y" }}</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-md">
+            <h4 class="font-medium text-gray-900 mb-2">Note Preview:</h4>
+            <p class="text-sm text-gray-600 mb-2"><strong>Title:</strong> {{ note.title }}</p>
+            {% if note.content %}
+                <p class="text-sm text-gray-600">
+                    <strong>Content:</strong> {{ note.content|truncatewords:30 }}
+                    {% if note.content|wordcount > 30 %}...{% endif %}
+                </p>
+            {% endif %}
+        </div>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <div class="flex items-center">
+                <input type="checkbox" id="confirm_delete" name="confirm_delete" required 
+                       class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded">
+                <label for="confirm_delete" class="ml-2 block text-sm text-gray-900">
+                    I understand that this action cannot be undone
+                </label>
+            </div>
+            
+            <div class="flex items-center justify-between pt-4">
+                <a href="{% url 'uploads:note_detail' note.pk %}" 
+                   class="bg-gray-300 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-400 transition duration-200">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        class="bg-red-600 text-white px-6 py-2 rounded-md hover:bg-red-700 transition duration-200 disabled:opacity-50"
+                        id="delete_button" disabled>
+                    Delete Note
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('confirm_delete').addEventListener('change', function() {
+    const deleteButton = document.getElementById('delete_button');
+    deleteButton.disabled = !this.checked;
+});
+</script>
+{% endblock %}

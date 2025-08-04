@@ -1,0 +1,466 @@
+{% extends 'base.html' %}
+
+{% block title %}Study: {{ flashcard_set.title }} - AI Study Companion{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Loading Indicator -->
+    <div id="loading-indicator" class="text-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+        <p class="mt-4 text-gray-600">Loading your flashcards...</p>
+    </div>
+
+    <!-- Error Message (hidden by default) -->
+    <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
+        <span class="block sm:inline">Failed to load flashcards. Please try again or contact support.</span>
+    </div>
+
+    <!-- Main Content (hidden until loaded) -->
+    <div id="study-content" class="hidden">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Study Session</h1>
+                <p class="text-gray-600">{{ flashcard_set.title }}</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-sm text-gray-600">
+                    <span id="current-card">1</span> of <span id="total-cards">{{ total_cards }}</span>
+                </div>
+                <a href="{% url 'flashcards:detail' pk=flashcard_set.pk %}" 
+                   class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition duration-200">
+                    Exit Study
+                </a>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-8">
+            <div class="flex justify-between text-sm text-gray-600 mb-2">
+                <span>Progress</span>
+                <span id="progress-text">0%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="progress-bar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Flashcard Container -->
+        <div class="mb-8">
+            <div id="flashcard-container" class="bg-white rounded-lg shadow-lg border min-h-[400px] relative overflow-hidden">
+                <!-- Card -->
+                <div id="flashcard" class="w-full h-full p-8 flex flex-col justify-center items-center text-center cursor-pointer transition-transform duration-300">
+                    <div id="card-content" class="max-w-2xl">
+                        <div id="question-side" class="hidden">
+                            <div class="text-sm text-blue-600 font-medium mb-4 flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Question
+                            </div>
+                            <h2 id="question-text" class="text-xl md:text-2xl font-semibold text-gray-900 mb-6"></h2>
+                            <p class="text-gray-500 text-sm">Click to reveal answer</p>
+                        </div>
+                        
+                        <div id="answer-side" class="hidden">
+                            <div class="text-sm text-green-600 font-medium mb-4 flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Answer
+                            </div>
+                            <div id="answer-text" class="text-lg md:text-xl text-gray-800 mb-6"></div>
+                            <div id="difficulty-badge" class="mb-4">
+                                <!-- Difficulty badge will appear here -->
+                            </div>
+                            <p class="text-gray-500 text-sm">How did you do?</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Flip Indicator -->
+                    <div class="absolute top-4 right-4 text-gray-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex justify-center space-x-4 mb-8">
+            <button id="prev-btn" class="bg-gray-500 text-white px-6 py-3 rounded-md hover:bg-gray-600 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                <svg class="w-5 h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                Previous
+            </button>
+            
+            <button id="flip-btn" class="bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition duration-200">
+                <svg class="w-5 h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Flip Card
+            </button>
+            
+            <button id="next-btn" class="bg-primary text-white px-6 py-3 rounded-md hover:bg-primary-dark transition duration-200">
+                Next
+                <svg class="w-5 h-5 ml-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Self-Assessment (shown when answer is revealed) -->
+        <div id="assessment-section" class="bg-gray-50 rounded-lg p-6 hidden">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4 text-center">How well did you know this?</h3>
+            <div class="flex justify-center space-x-4">
+                <button class="assessment-btn bg-red-100 text-red-700 px-4 py-2 rounded-md hover:bg-red-200 transition duration-200" data-level="hard">
+                     Hard
+                </button>
+                <button class="assessment-btn bg-yellow-100 text-yellow-700 px-4 py-2 rounded-md hover:bg-yellow-200 transition duration-200" data-level="medium">
+                     Medium
+                </button>
+                <button class="assessment-btn bg-green-100 text-green-700 px-4 py-2 rounded-md hover:bg-green-200 transition duration-200" data-level="easy">
+                     Easy
+                </button>
+            </div>
+        </div>
+
+        <!-- Study Complete Modal -->
+        <div id="complete-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                        <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Study Session Complete! 🎉</h3>
+                    <p class="text-gray-600 mb-6">You've completed all {{ total_cards }} flashcards in this set.</p>
+                    <div class="flex space-x-3">
+                        <button id="restart-btn" class="flex-1 bg-primary text-white px-4 py-2 rounded-md hover:bg-primary-dark transition duration-200">
+                            Study Again
+                        </button>
+                        <a href="{% url 'flashcards:detail' pk=flashcard_set.pk %}" class="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 transition duration-200 text-center">
+                            Back to Set
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JSON Data Container -->
+<script id="cards-data" type="application/json">
+    {{ cards_json|escapejs }}
+</script>
+
+<!-- JavaScript -->
+<script>
+class FlashcardStudy {
+    constructor(cards) {
+        this.cards = cards;
+        this.currentIndex = 0;
+        this.showingAnswer = false;
+        
+        this.initializeElements();
+        this.bindEvents();
+        this.showCurrentCard();
+        this.updateProgress();
+    }
+    
+    initializeElements() {
+        this.questionSide = document.getElementById('question-side');
+        this.answerSide = document.getElementById('answer-side');
+        this.questionText = document.getElementById('question-text');
+        this.answerText = document.getElementById('answer-text');
+        this.difficultyBadge = document.getElementById('difficulty-badge');
+        this.currentCardEl = document.getElementById('current-card');
+        this.totalCardsEl = document.getElementById('total-cards');
+        this.progressBar = document.getElementById('progress-bar');
+        this.progressText = document.getElementById('progress-text');
+        this.prevBtn = document.getElementById('prev-btn');
+        this.nextBtn = document.getElementById('next-btn');
+        this.flipBtn = document.getElementById('flip-btn');
+        this.flashcard = document.getElementById('flashcard');
+        this.assessmentSection = document.getElementById('assessment-section');
+        this.completeModal = document.getElementById('complete-modal');
+        this.restartBtn = document.getElementById('restart-btn');
+        this.assessmentButtons = document.querySelectorAll('.assessment-btn');
+        this.csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    }
+    
+    bindEvents() {
+        this.prevBtn.addEventListener('click', () => this.previousCard());
+        this.nextBtn.addEventListener('click', () => this.nextCard());
+        this.flipBtn.addEventListener('click', () => this.flipCard());
+        this.flashcard.addEventListener('click', () => this.flipCard());
+        this.restartBtn.addEventListener('click', () => this.restart());
+        
+        // Assessment buttons
+        this.assessmentButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.recordAssessment(e.target.dataset.level);
+            });
+        });
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    this.previousCard();
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    this.nextCard();
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    this.flipCard();
+                    break;
+            }
+        });
+    }
+    
+    showCurrentCard() {
+        if (this.cards.length === 0) return;
+        
+        const card = this.cards[this.currentIndex];
+        this.questionText.textContent = card.question;
+        this.answerText.textContent = card.answer;
+        
+        // Update difficulty badge
+        this.updateDifficultyBadge(card.difficulty);
+        
+        // Reset to question side
+        this.showingAnswer = false;
+        this.questionSide.classList.remove('hidden');
+        this.answerSide.classList.add('hidden');
+        this.assessmentSection.classList.add('hidden');
+        
+        // Update card counter
+        this.currentCardEl.textContent = this.currentIndex + 1;
+        
+        // Update button states
+        this.prevBtn.disabled = this.currentIndex === 0;
+        this.flipBtn.textContent = 'Flip Card';
+        
+        if (this.currentIndex === this.cards.length - 1) {
+            this.nextBtn.textContent = 'Finish';
+        } else {
+            this.nextBtn.textContent = 'Next';
+        }
+    }
+    
+    updateDifficultyBadge(difficulty) {
+        const difficultyLabels = {
+            'easy': 'Easy',
+            'medium': 'Medium',
+            'hard': 'Hard'
+        };
+        
+        const difficultyClasses = {
+            'easy': 'difficulty-easy',
+            'medium': 'difficulty-medium',
+            'hard': 'difficulty-hard'
+        };
+        
+        if (difficulty) {
+            this.difficultyBadge.innerHTML = `
+                <span class="difficulty-badge ${difficultyClasses[difficulty]}">
+                    Difficulty: ${difficultyLabels[difficulty]}
+                </span>
+            `;
+        } else {
+            this.difficultyBadge.innerHTML = '';
+        }
+    }
+    
+    flipCard() {
+        if (!this.showingAnswer) {
+            // Show answer
+            this.questionSide.classList.add('hidden');
+            this.answerSide.classList.remove('hidden');
+            this.assessmentSection.classList.remove('hidden');
+            this.flipBtn.textContent = 'Show Question';
+            this.showingAnswer = true;
+        } else {
+            // Show question
+            this.answerSide.classList.add('hidden');
+            this.questionSide.classList.remove('hidden');
+            this.assessmentSection.classList.add('hidden');
+            this.flipBtn.textContent = 'Flip Card';
+            this.showingAnswer = false;
+        }
+    }
+    
+    previousCard() {
+        if (this.currentIndex > 0) {
+            this.currentIndex--;
+            this.showCurrentCard();
+            this.updateProgress();
+        }
+    }
+    
+    nextCard() {
+        if (this.currentIndex < this.cards.length - 1) {
+            this.currentIndex++;
+            this.showCurrentCard();
+            this.updateProgress();
+        } else {
+            // Study session complete
+            this.showCompleteModal();
+        }
+    }
+    
+    async recordAssessment(level) {
+        const cardId = this.cards[this.currentIndex].id;
+        
+        try {
+            const response = await fetch(`/flashcards/card/${cardId}/update-difficulty/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': this.csrfToken
+                },
+                body: `difficulty=${level}`
+            });
+            
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                // Update local card data
+                this.cards[this.currentIndex].difficulty = level;
+                this.updateDifficultyBadge(level);
+                
+                // Visual feedback
+                document.querySelectorAll('.assessment-btn').forEach(btn => {
+                    btn.classList.remove('ring-2', 'ring-offset-2');
+                });
+                
+                event.target.classList.add('ring-2', 'ring-offset-2');
+                
+                // Auto-advance after a short delay
+                setTimeout(() => {
+                    this.nextCard();
+                }, 500);
+            }
+        } catch (error) {
+            console.error('Error saving difficulty:', error);
+        }
+    }
+    
+    updateProgress() {
+        const progress = ((this.currentIndex + 1) / this.cards.length) * 100;
+        this.progressBar.style.width = `${progress}%`;
+        this.progressText.textContent = `${Math.round(progress)}%`;
+    }
+    
+    showCompleteModal() {
+        this.completeModal.classList.remove('hidden');
+    }
+    
+    restart() {
+        this.currentIndex = 0;
+        this.completeModal.classList.add('hidden');
+        this.showCurrentCard();
+        this.updateProgress();
+    }
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    const loader = document.getElementById('loading-indicator');
+    const errorElement = document.getElementById('error-message');
+    const studyContent = document.getElementById('study-content');
+    
+    try {
+        const cardsData = document.getElementById('cards-data');
+        if (!cardsData) {
+            throw new Error('Cards data not found');
+        }
+        
+        const cards = JSON.parse(cardsData.textContent);
+        
+        if (!Array.isArray(cards)) {
+            throw new Error('Invalid cards data format');
+        }
+        
+        if (cards.length === 0) {
+            errorElement.textContent = 'This flashcard set is empty.';
+            errorElement.classList.remove('hidden');
+        } else {
+            loader.classList.add('hidden');
+            studyContent.classList.remove('hidden');
+            new FlashcardStudy(cards);
+        }
+        
+    } catch (error) {
+        console.error('Error loading flashcards:', error);
+        loader.classList.add('hidden');
+        errorElement.classList.remove('hidden');
+    }
+});
+</script>
+
+<!-- Add CSRF token for AJAX requests -->
+{% csrf_token %}
+
+<style>
+.line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+#flashcard {
+    transition: transform 0.2s ease;
+}
+
+#flashcard:hover {
+    transform: scale(1.02);
+}
+
+.ring-2 {
+    --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+    --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+
+.ring-offset-2 {
+    --tw-ring-offset-width: 2px;
+}
+
+.hidden {
+    display: none;
+}
+
+.difficulty-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.difficulty-easy {
+    background-color: #ECFDF5;
+    color: #065F46;
+}
+
+.difficulty-medium {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.difficulty-hard {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+</style>
+{% endblock %}

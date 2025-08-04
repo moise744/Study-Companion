@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Video Transcript - AI Study Companion{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center mb-6">
+            <div class="flex-shrink-0">
+                <svg class="h-8 w-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.888-.833-2.664 0L4.268 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+            </div>
+            <div class="ml-4">
+                <h1 class="text-2xl font-bold text-gray-800">Delete Video Transcript</h1>
+                <p class="text-gray-600 mt-1">This action cannot be undone.</p>
+            </div>
+        </div>
+
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-red-800">Warning</h3>
+                    <div class="mt-2 text-sm text-red-700">
+                        <p>You are about to permanently delete this video transcript and all associated data:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>The transcript text</li>
+                            <li>The AI-generated summary</li>
+                            <li>All metadata and creation dates</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Info -->
+        <div class="bg-gray-50 rounded-lg p-4 mb-6">
+            <h3 class="text-lg font-medium text-gray-800 mb-3">Video Transcript Details</h3>
+            
+            <div class="space-y-3">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Title:</span>
+                    <span class="font-medium text-gray-800 text-right max-w-md">{{ transcript.title }}</span>
+                </div>
+                
+                {% if transcript.description %}
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Description:</span>
+                    <span class="font-medium text-gray-800 text-right max-w-md">{{ transcript.description|truncatechars:100 }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Created:</span>
+                    <span class="font-medium text-gray-800">{{ transcript.created_at|date:"F d, Y \a\t g:i A" }}</span>
+                </div>
+                
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Video URL:</span>
+                    <a href="{{ transcript.video_url }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-right max-w-md truncate">
+                        {{ transcript.video_url|truncatechars:50 }}
+                    </a>
+                </div>
+                
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Status:</span>
+                    <div class="flex items-center">
+                        {% if transcript.transcript_text %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <span class="w-1.5 h-1.5 bg-green-400 rounded-full mr-1.5"></span>
+                                Processed
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                <span class="w-1.5 h-1.5 bg-yellow-400 rounded-full mr-1.5"></span>
+                                Processing
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Form -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-yellow-800">Final Confirmation</h3>
+                        <div class="mt-2 text-sm text-yellow-700">
+                            <p>Type <strong>"{{ transcript.title }}"</strong> to confirm deletion:</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <input type="text" 
+                       id="confirmation" 
+                       name="confirmation" 
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"
+                       placeholder="Enter the video title to confirm"
+                       required>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                <div class="flex space-x-3">
+                    <a href="{% url 'videos:transcript_detail' transcript.pk %}" 
+                       class="bg-gray-300 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-400 transition duration-200">
+                        Cancel
+                    </a>
+                    <a href="{% url 'videos:transcript_list' %}" 
+                       class="text-gray-600 hover:text-gray-800 px-4 py-2">
+                        Back to List
+                    </a>
+                </div>
+                <button type="submit" 
+                        id="delete-button"
+                        class="bg-red-600 text-white px-6 py-2 rounded-md hover:bg-red-700 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                        disabled>
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Delete Transcript
+                </button>
+            </div>
+        </form>
+
+        <!-- Quick Actions -->
+        <div class="mt-6 pt-6 border-t border-gray-200">
+            <p class="text-sm text-gray-600 mb-3">Need to do something else instead?</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="{% url 'videos:transcript_detail' transcript.pk %}" 
+                   class="text-sm bg-blue-50 text-blue-700 px-3 py-1 rounded-md hover:bg-blue-100 transition duration-200">
+                    View Transcript
+                </a>
+                <a href="{{ transcript.video_url }}" target="_blank"
+                   class="text-sm bg-red-50 text-red-700 px-3 py-1 rounded-md hover:bg-red-100 transition duration-200">
+                    Watch Video
+                </a>
+                <a href="{% url 'videos:create_transcript' %}" 
+                   class="text-sm bg-green-50 text-green-700 px-3 py-1 rounded-md hover:bg-green-100 transition duration-200">
+                    Add New Video
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmationInput = document.getElementById('confirmation');
+    const deleteButton = document.getElementById('delete-button');
+    const expectedTitle = "{{ transcript.title }}";
+    
+    confirmationInput.addEventListener('input', function() {
+        if (this.value.trim() === expectedTitle) {
+            deleteButton.disabled = false;
+            deleteButton.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+            deleteButton.disabled = true;
+            deleteButton.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+    });
+    
+    // Prevent form submission if confirmation doesn't match
+    deleteButton.closest('form').addEventListener('submit', function(e) {
+        if (confirmationInput.value.trim() !== expectedTitle) {
+            e.preventDefault();
+            confirmationInput.focus();
+            confirmationInput.classList.add('border-red-500');
+            setTimeout(() => {
+                confirmationInput.classList.remove('border-red-500');
+            }, 3000);
+        }
+    });
+});
+</script>
+
+<style>
+input[type="text"] {
+    transition: border-color 0.2s ease-in-out;
+}
+</style>
+{% endblock %}

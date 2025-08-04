@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}My Summaries - AI Study Companion{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow-md p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">My Summaries</h1>
+        <a href="{% url 'dashboard:index' %}" class="text-primary hover:text-primary-dark">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    {% if summaries %}
+        <div class="space-y-4">
+            {% for summary in summaries %}
+                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                                <a href="{% url 'summaries:detail' pk=summary.pk %}" class="hover:text-primary">
+                                    {{ summary.title }}
+                                </a>
+                            </h3>
+                            <p class="text-gray-600 text-sm mb-2">
+                                Created: {{ summary.created_at|date:"M d, Y at g:i A" }}
+                            </p>
+                            <p class="text-gray-700 line-clamp-3">
+                                {{ summary.content|truncatewords:30 }}
+                            </p>
+                        </div>
+                        <div class="flex space-x-2 ml-4">
+                            <a href="{% url 'summaries:detail' pk=summary.pk %}" 
+                               class="bg-primary text-white px-3 py-1 rounded text-sm hover:bg-primary-dark">
+                                View
+                            </a>
+                            <a href="{% url 'summaries:delete' pk=summary.pk %}" 
+                               class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+            <div class="flex justify-center mt-8">
+                <nav class="flex space-x-2">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1" class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">First</a>
+                        <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Previous</a>
+                    {% endif %}
+
+                    <span class="px-3 py-2 bg-primary text-white rounded">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Next</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}" class="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">Last</a>
+                    {% endif %}
+                </nav>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-12">
+            <div class="max-w-md mx-auto">
+                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <h3 class="mt-2 text-sm font-medium text-gray-900">No summaries yet</h3>
+                <p class="mt-1 text-sm text-gray-500">
+                    Generate summaries from your notes and videos to see them here.
+                </p>
+                <div class="mt-6">
+                    <a href="{% url 'dashboard:index' %}" class="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary-dark">
+                        Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

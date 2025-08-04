@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ transcript.title }} - Video Transcript{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex-1">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ transcript.title }}</h1>
+                {% if transcript.description %}
+                    <p class="text-gray-600">{{ transcript.description }}</p>
+                {% endif %}
+            </div>
+            <div class="flex items-center space-x-3 ml-4">
+                <a href="{{ transcript.video_url }}" target="_blank" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition duration-200 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                    Watch Video
+                </a>
+                <div class="relative group">
+                    <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition duration-200">
+                        Actions
+                        <svg class="w-4 h-4 ml-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden group-hover:block">
+                        <a href="{% url 'videos:transcript_list' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Back to List</a>
+                        <button onclick="copyTranscript()" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Copy Transcript</button>
+                        <button onclick="copyURL()" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Copy Video URL</button>
+                        <div class="border-t border-gray-100"></div>
+                        <a href="{% url 'videos:transcript_delete' transcript.pk %}" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center text-sm text-gray-500 space-x-4">
+            <span class="flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Created {{ transcript.created_at|date:"F d, Y \a\t g:i A" }}
+            </span>
+            {% if transcript.transcript_text %}
+                <span class="flex items-center">
+                    <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                    Transcript Available
+                </span>
+            {% endif %}
+            {% if transcript.summary %}
+                <span class="flex items-center">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                    AI Summary Generated
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- AI Summary -->
+        {% if transcript.summary %}
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-md p-6 sticky top-6">
+                    <div class="flex items-center mb-4">
+                        <svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        <h2 class="text-xl font-semibold text-gray-800">AI Summary</h2>
+                    </div>
+                    <div class="prose prose-sm max-w-none text-gray-700">
+                        {{ transcript.summary|linebreaks }}
+                    </div>
+                    <button onclick="copySummary()" class="mt-4 text-sm text-blue-600 hover:text-blue-800 flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        Copy Summary
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Full Transcript -->
+        <div class="{% if transcript.summary %}lg:col-span-2{% else %}lg:col-span-3{% endif %}">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                        <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Full Transcript
+                    </h2>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="toggleTextSize()" class="text-sm text-gray-600 hover:text-gray-800 px-3 py-1 border border-gray-300 rounded-md">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                            </svg>
+                            Text Size
+                        </button>
+                        <button onclick="copyTranscript()" class="text-sm text-blue-600 hover:text-blue-800 px-3 py-1 border border-blue-300 rounded-md">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                {% if transcript.transcript_text %}
+                    <div id="transcript-content" class="prose max-w-none text-gray-700 leading-relaxed">
+                        {{ transcript.transcript_text|linebreaks }}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Transcript Not Available</h3>
+                        <p class="text-gray-500">The transcript for this video could not be retrieved. This might be because:</p>
+                        <ul class="text-gray-500 text-sm mt-2 list-disc list-inside">
+                            <li>The video doesn't have captions/subtitles</li>
+                            <li>The video is private or restricted</li>
+                            <li>There was an error during processing</li>
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Back Navigation -->
+    <div class="mt-6 flex justify-between items-center">
+        <a href="{% url 'videos:transcript_list' %}" class="text-blue-600 hover:text-blue-800 flex items-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Back to Transcripts
+        </a>
+        <div class="text-sm text-gray-500">
+            Video ID: {{ transcript.video_id }}
+        </div>
+    </div>
+</div>
+
+<!-- Toast notification for copy actions -->
+<div id="toast" class="fixed bottom-4 right-4 bg-green-600 text-white px-4 py-2 rounded-md shadow-lg transform translate-y-full transition-transform duration-300 z-50">
+    <div class="flex items-center">
+        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+</div>
+
+<script>
+let currentTextSize = 'normal';
+
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toast-message');
+    toastMessage.textContent = message;
+    toast.classList.remove('translate-y-full');
+    setTimeout(() => {
+        toast.classList.add('translate-y-full');
+    }, 3000);
+}
+
+function copyTranscript() {
+    const transcriptContent = document.getElementById('transcript-content');
+    if (transcriptContent) {
+        const text = transcriptContent.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('Transcript copied to clipboard!');
+        }).catch(() => {
+            showToast('Failed to copy transcript');
+        });
+    }
+}
+
+function copySummary() {
+    const summaryElement = document.querySelector('.prose');
+    if (summaryElement) {
+        const text = summaryElement.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('Summary copied to clipboard!');
+        }).catch(() => {
+            showToast('Failed to copy summary');
+        });
+    }
+}
+
+function copyURL() {
+    const url = '{{ transcript.video_url }}';
+    navigator.clipboard.writeText(url).then(() => {
+        showToast('Video URL copied to clipboard!');
+    }).catch(() => {
+        showToast('Failed to copy URL');
+    });
+}
+
+function toggleTextSize() {
+    const transcriptContent = document.getElementById('transcript-content');
+    if (!transcriptContent) return;
+    
+    const sizes = {
+        'small': 'text-sm',
+        'normal': 'text-base',
+        'large': 'text-lg',
+        'extra-large': 'text-xl'
+    };
+    
+    // Remove current size class
+    Object.values(sizes).forEach(sizeClass => {
+        transcriptContent.classList.remove(sizeClass);
+    });
+    
+    // Cycle through sizes
+    const sizeKeys = Object.keys(sizes);
+    const currentIndex = sizeKeys.indexOf(currentTextSize);
+    const nextIndex = (currentIndex + 1) % sizeKeys.length;
+    currentTextSize = sizeKeys[nextIndex];
+    
+    // Apply new size
+    transcriptContent.classList.add(sizes[currentTextSize]);
+    
+    showToast(`Text size: ${currentTextSize.replace('-', ' ')}`);
+}
+
+// Initialize default text size
+document.addEventListener('DOMContentLoaded', function() {
+    const transcriptContent = document.getElementById('transcript-content');
+    if (transcriptContent) {
+        transcriptContent.classList.add('text-base');
+    }
+});
+</script>
+{% endblock %}

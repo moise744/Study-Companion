@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Study Companion - Smart Learning Made Easy{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <!-- Hero Section -->
+    <div class="mb-16">
+        <h1 class="text-5xl font-bold text-gray-900 mb-6">
+            Transform Your Study Materials with AI
+        </h1>
+        <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+            Download Videos,Upload documents, paste text, or process YouTube videos to generate summaries, 
+            flashcards, and quizzes automatically. Study smarter, not harder.
+        </p>
+        <div class="space-x-4">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard:index' %}" class="bg-primary text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-primary-dark transition duration-200">
+                    Go to Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'register' %}" class="bg-primary text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-primary-dark transition duration-200">
+                    Get Started Free
+                </a>
+                <a href="{% url 'login' %}" class="border-2 border-primary text-primary px-8 py-3 rounded-lg text-lg font-semibold hover:bg-primary hover:text-white transition duration-200">
+                    Sign In
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Features -->
+    <div class="grid md:grid-cols-3 gap-8 mb-16">
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-4">Upload & Process</h3>
+            <p class="text-gray-600">Upload PDF files or paste text directly. Our AI extracts and processes content automatically.</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-4">YouTube Integration</h3>
+            <p class="text-gray-600">Process YouTube videos to extract transcripts and generate study materials from educational content.</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-4">AI Study Tools</h3>
+            <p class="text-gray-600">Generate summaries, flashcards, and quizzes automatically using advanced AI technology.</p>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    {% if not user.is_authenticated %}
+    <div class="bg-primary text-white rounded-xl p-8 ">
+        <h2 class="text-3xl font-bold mb-4">Access Our Free Services</h2>
+        <p class="text-xl mb-6">All features are free. Please log in or sign up to get started.</p>
+
+        <div class="flex gap-4 justify-center">
+        <a href="{% url 'register' %}" class="bg-white text-primary px-8 py-3 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-200">
+            Sign Up Now
+        </a>
+                <a href="{% url 'login' %}" 
+           class="inline-block bg-white text-primary px-8 py-3 rounded-lg text-lg font-semibold hover:bg-gray-100 transition duration-200">
+            Sign In
+        </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+
+

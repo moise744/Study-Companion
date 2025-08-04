@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Video Transcript - AI Study Companion{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Add Video Transcript</h1>
+        
+        <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <h3 class="text-lg font-semibold text-blue-800 mb-2">Enhanced Video Processing:</h3>
+            <ul class="text-blue-700 space-y-1">
+                <li>• Supports YouTube, TikTok, Twitter, Vimeo, and many other platforms</li>
+                <li>• Downloads videos for offline access and backup</li>
+                <li>• Smart transcript generation: YouTube API + AI Whisper fallback</li>
+                <li>• AI-powered summaries for easy studying</li>
+                <li>• Multiple download formats: video, audio, or both</li>
+            </ul>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Basic Video Information -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Video Information</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="{{ form.video_url.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Video URL *
+                        </label>
+                        {{ form.video_url }}
+                        {% if form.video_url.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.video_url.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-sm text-gray-500">
+                            Supports: YouTube, TikTok, Twitter/X, Instagram, Vimeo, Facebook, and more
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.title.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            Title (Optional)
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.title.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-sm text-gray-500">Leave empty to auto-generate from video title</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Download Options -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Download Options</h3>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3">
+                        What to Download
+                    </label>
+                    <div class="space-y-2">
+                        {% for choice in form.download_format %}
+                            <div class="flex items-center">
+                                {{ choice.tag }}
+                                <label class="ml-3 text-sm text-gray-700">{{ choice.choice_label }}</label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <p class="mt-2 text-sm text-gray-500">
+                        Video files are saved for offline access. Audio-only is faster and uses less storage.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Transcript Generation Options -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Transcript Generation</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">
+                            Transcript Method
+                        </label>
+                        <div class="space-y-2">
+                            {% for choice in form.transcript_method %}
+                                <div class="flex items-start">
+                                    {{ choice.tag }}
+                                    <div class="ml-3">
+                                        <label class="text-sm font-medium text-gray-700">{{ choice.choice_label }}</label>
+                                        {% if choice.choice_value == 'auto' %}
+                                            <p class="text-xs text-gray-500">Recommended: Fast YouTube API first, then high-quality AI if needed</p>
+                                        {% elif choice.choice_value == 'youtube_only' %}
+                                            <p class="text-xs text-gray-500">Fast but only works with YouTube videos that have captions</p>
+                                        {% elif choice.choice_value == 'whisper_only' %}
+                                            <p class="text-xs text-gray-500">AI transcription - works with any video but takes longer</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div id="whisper-model-section">
+                        <label for="{{ form.whisper_model.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            AI Model Quality
+                        </label>
+                        {{ form.whisper_model }}
+                        <div class="mt-2 text-xs text-gray-500 space-y-1">
+                            <p><strong>Tiny:</strong> ~30 seconds, good for simple speech</p>
+                            <p><strong>Base:</strong> ~1 minute, balanced speed/quality (recommended)</p>
+                            <p><strong>Small:</strong> ~2-3 minutes, better accuracy</p>
+                            <p><strong>Medium/Large:</strong> 5+ minutes, best quality for complex audio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Processing Notice -->
+            <div class="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+                <div class="flex items-start">
+                    <svg class="w-5 h-5 text-yellow-400 mt-0.5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <h3 class="text-sm font-medium text-yellow-800">Processing Time</h3>
+                        <p class="mt-1 text-sm text-yellow-700">
+                            Video download: 30 seconds - 2 minutes. AI transcription: 1-5 minutes depending on video length and model choice. 
+                            Please don't close this page during processing.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {% if not user.is_premium %}
+                <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                    <div class="flex items-start">
+                        <svg class="w-5 h-5 text-blue-400 mt-0.5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                        <div>
+                            <h3 class="text-sm font-medium text-blue-800">Free Access</h3>
+                            <p class="mt-1 text-sm text-blue-700">
+                                Video processing is now free for all users! Download, transcribe, and get AI summaries without limits.
+                                {% if user.is_trial_active %}
+                                    You have {{ user.trial_days_remaining }} days remaining of enhanced features.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                <a href="{% url 'dashboard:index' %}" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-400 transition duration-200">
+                    Cancel
+                </a>
+                <button type="submit" id="submit-btn" class="bg-primary text-white px-6 py-2 rounded-md hover:bg-primary-dark transition duration-200 flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span id="submit-text">Process Video</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Form styling */
+input[type="text"], input[type="url"], textarea, select {
+    @apply w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary;
+}
+
+textarea {
+    @apply resize-vertical;
+    min-height: 100px;
+}
+
+/* Radio button styling */
+input[type="radio"] {
+    @apply text-primary focus:ring-primary border-gray-300;
+}
+
+/* Processing state styling */
+.processing {
+    @apply opacity-75 cursor-not-allowed;
+}
+
+.processing .submit-btn {
+    @apply bg-gray-400;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitBtn = document.getElementById('submit-btn');
+    const submitText = document.getElementById('submit-text');
+    const transcriptMethodInputs = document.querySelectorAll('input[name="transcript_method"]');
+    const whisperModelSection = document.getElementById('whisper-model-section');
+
+    // Show/hide Whisper model selection based on transcript method
+    function toggleWhisperModel() {
+        const selectedMethod = document.querySelector('input[name="transcript_method"]:checked');
+        if (selectedMethod && selectedMethod.value === 'youtube_only') {
+            whisperModelSection.style.display = 'none';
+        } else {
+            whisperModelSection.style.display = 'block';
+        }
+    }
+
+    // Initialize visibility
+    toggleWhisperModel();
+
+    // Add event listeners
+    transcriptMethodInputs.forEach(input => {
+        input.addEventListener('change', toggleWhisperModel);
+    });
+
+    // Form submission handling
+    form.addEventListener('submit', function(e) {
+        // Show processing state
+        submitBtn.classList.add('processing');
+        submitBtn.disabled = true;
+        
+        // Update button text with spinner
+        submitText.innerHTML = `
+            <svg class="animate-spin -ml-1 mr-3 h-4 w-4 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Processing...
+        `;
+
+        // Add processing message
+        const processingDiv = document.createElement('div');
+        processingDiv.className = 'mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200';
+        processingDiv.innerHTML = `
+            <div class="flex items-center">
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <div>
+                    <p class="text-blue-800 font-medium">Processing your video...</p>
+                    <p class="text-blue-600 text-sm">This may take a few minutes. Please don't close this page.</p>
+                </div>
+            </div>
+        `;
+        
+        form.appendChild(processingDiv);
+    });
+
+    // URL validation helper
+    const urlInput = document.querySelector('input[name="video_url"]');
+    if (urlInput) {
+        urlInput.addEventListener('blur', function() {
+            const url = this.value.trim();
+            if (url && !url.startsWith('http')) {
+                // Auto-fix common URL issues
+                if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                    this.value = 'https://' + url;
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
